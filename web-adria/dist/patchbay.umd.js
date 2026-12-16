@@ -1,0 +1,590 @@
+/**
+ * 
+ * Code taken from https://github.com/HelgeSverre/patchbay-js/blob/main/dist/patchbay.umd.js,
+ * added:
+ *  - auto removing cable if connection point is too far away
+ *  - redirect to webpage upon successful connection based on id
+ * following the example showcased in https://github.com/HelgeSverre/patchbay-js/blob/main/examples/basic-usage.html
+ * 
+ */
+
+(function (d, c) {
+    typeof exports == "object" && typeof module < "u" ? module.exports = c() : typeof define == "function" && define.amd ? define(c) : (d = typeof globalThis < "u" ? globalThis : d || self, d.Patchbay = c())
+})(this, (function () {
+    "use strict";
+    var T = Object.defineProperty;
+    var M = (d, c, u) => c in d ? T(d, c, {
+        enumerable: !0,
+        configurable: !0,
+        writable: !0,
+        value: u
+    }) : d[c] = u;
+    var _ = (d, c, u) => M(d, typeof c != "symbol" ? c + "" : c, u);
+    class d {
+        constructor(t, s) {
+            this.x = t, this.y = s, this.oldX = t, this.oldY = s
+        }
+        update(t) {
+            const s = this.x - this.oldX,
+                e = this.y - this.oldY + t;
+            this.oldX = this.x, this.oldY = this.y, this.x += s, this.y += e
+        }
+    }
+    const c = new Set;
+    let u = !1;
+    const v = new WeakMap;
+
+    function D() {
+        u || (u = !0, document.addEventListener("mousemove", w), document.addEventListener("mouseup", b))
+    }
+
+    function H() {
+        u && (c.size > 0 || (u = !1, document.removeEventListener("mousemove", w), document.removeEventListener("mouseup", b)))
+    }
+
+    function w(f) {
+        for (const t of c) t.isDragging && t._onDrag(f)
+    }
+
+    function b(f) {
+        for (const t of c) t.isDragging && t._onStopDrag(f)
+    }
+    class L {
+        /* CABLE CLASS */
+        constructor(t = {}) {
+            _(this, "config", {
+                color: "#000000",
+                dragHandleSize: 25,
+                gravity: 1,
+                iterations: 5,
+                lineThickness: 2,
+                segments: 20,
+                slack: 1.1,
+                snapRadius: 100,
+                snapTargetSelector: ".cable-connector",
+                draggable: !0,
+                static: !1
+            });
+            this.config = {
+                ...this.config,
+                ...t
+            }, this.start = this.config.start, this.end = this.config.end, this.isDragging = !1, this.draggedEnd = null, this._prevStartX = NaN, this._prevStartY = NaN, this._prevEndX = NaN, this._prevEndY = NaN, this._settleFrames = 60, this.element = this.createMainElement(), this.points = this.initializePoints(), this.segmentElements = this.createSegmentElements(), this.config.draggable && (this.setupDragHandles(), D(), c.add(this))
+        }
+        createMainElement() {
+            const t = document.createElement("div");
+            return t.classList.add("cable-container"), t.style.position = this.config.static ? "absolute" : "fixed", t.style.top = "0", t.style.left = "0", t.style.pointerEvents = "none", t
+        }
+        initializePoints() {
+            const t = this.getElementCenter(this.start),
+                s = this.getElementCenter(this.end),
+                e = s.x - t.x,
+                n = s.y - t.y,
+                i = Math.sqrt(e * e + n * n),
+                o = this.config.maxSegmentLength || 30,
+                a = Math.max(this.config.segments, Math.ceil(i / o)),
+                g = i * this.config.slack / (a - 1),
+                l = [new d(t.x, t.y)];
+            for (let h = 1; h < a - 1; h++) {
+                const p = h / (a - 1);
+                l.push(new d(t.x + e * p + (Math.random() - .5) * g, t.y + n * p + (Math.random() - .5) * g))
+            }
+            return l.push(new d(s.x, s.y)), l
+        }
+        getElementCenter(t) {
+            if (t === null) return null;
+            const s = t.x,
+                e = t.y;
+            if (typeof t.getBoundingClientRect != "function" && s !== void 0 && e !== void 0) return {
+                x: s,
+                y: e
+            };
+            const n = t;
+            let i = v.get(n);
+            (!i || this._frame === void 0 || i.frame !== this._frame) && (i = {
+                rect: n.getBoundingClientRect(),
+                frame: this._frame
+            }, v.set(n, i));
+            const {
+                rect: o
+            } = i, a = this.config.static ? window.scrollX : 0, r = this.config.static ? window.scrollY : 0;
+            return {
+                x: o.left + o.width / 2 + a,
+                y: o.top + o.height / 2 + r
+            }
+        }
+        setupDragHandles() {
+            this.startHandle = this.createDragHandle(), this.endHandle = this.createDragHandle(), this.element.appendChild(this.startHandle), this.element.appendChild(this.endHandle), this.startHandle.addEventListener("mousedown", t => this._onDragStart(t, "start")), this.endHandle.addEventListener("mousedown", t => this._onDragStart(t, "end"))
+        }
+        createDragHandle() {
+            const t = document.createElement("div");
+            return t.classList.add("cable-drag-handle"), t.style.width = `${this.config.dragHandleSize}px`, t.style.height = `${this.config.dragHandleSize}px`, t.style.position = "absolute", t.style.borderRadius = "50%", t.style.backgroundColor = "transparent", t.style.pointerEvents = "all", t.style.cursor = "move", t.style.zIndex = "9999", t
+        }
+        _onDragStart(t, s) {
+            this.isDragging = !0, this._settleFrames = 30, this.draggedEnd = s, s === "start" ? this.start = null : this.end = null
+        }
+        startDragging(t, s) {
+            this._onDragStart(t, s)
+        }
+        _onDrag(t) {
+            if (!this.isDragging) return;
+            const s = t.clientX + (this.config.static ? window.scrollX : 0),
+                e = t.clientY + (this.config.static ? window.scrollY : 0);
+            if (this.draggedEnd === "start") this.points[0].x = s, this.points[0].y = e;
+            else {
+                const n = this.points[this.points.length - 1];
+                n.x = s, n.y = e
+            }
+            this.update()
+        }
+        drag(t) {
+            this._onDrag(t)
+        }
+        _onStopDrag() {
+            if (!this.isDragging) return;
+            const t = this.draggedEnd === "start" ? 0 : this.points.length - 1,
+                s = this.points[t],
+                e = this.findSnapTarget(s.x, s.y);
+            if (e) {
+                this.draggedEnd === "start" ? this.start = e : this.end = e;
+                const n = this.getElementCenter(e);
+                s.x = n.x, s.y = n.y
+                window.location.href = `./${e.id}.html`;
+            } else {
+                console.log("No connection point (L)");
+                for(let i=0; i<this.points.length; i++){
+                    this.points[i] = new d(-1, -1);
+                }
+                
+            }
+            this.isDragging = !1, this.draggedEnd = null, this._settleFrames = 30, this.update()
+        }
+        stopDragging() {
+            this._onStopDrag()
+        }
+        findSnapTarget(x, y) {
+            const e = document.querySelectorAll(this.config.snapTargetSelector);
+            let n = null,
+                i = this.config.snapRadius ** 2;
+            for (let o = 0; o < e.length; o++) {
+                const el = e[o],
+                    r = el.getBoundingClientRect(),
+                    width = r.left + r.width / 2 + (this.config.static ? window.scrollX : 0),
+                    height = r.top + r.height / 2 + (this.config.static ? window.scrollY : 0),
+                    h = x - width,
+                    p = y - height,
+                    m = h * h + p * p;
+                m <= i && (i = m, n = el)
+            }
+            return n
+        }
+        createSegmentElements() {
+            const t = this.points.length - 1,
+                s = new Array(t);
+            for (let e = 0; e < t; e++) {
+                const n = document.createElement("div");
+                n.classList.add("cable-segment"), n.style.position = "absolute", n.style.background = this.config.color, n.style.height = `${this.config.lineThickness}px`, n.style.transformOrigin = "0 50%", n.style.left = "0", n.style.top = "0", n.style.contain = "layout style paint", this.element.appendChild(n), s[e] = n
+            }
+            return s
+        }
+        update(t = Symbol()) {
+            if (this._frame = t, this.start) {
+                const e = this.getElementCenter(this.start);
+                e && ((e.x !== this._prevStartX || e.y !== this._prevStartY) && (this._prevStartX = e.x, this._prevStartY = e.y, this._settleFrames = 30), this.points[0].x = e.x, this.points[0].y = e.y)
+            }
+            if (this.end) {
+                const e = this.getElementCenter(this.end);
+                if (e) {
+                    (e.x !== this._prevEndX || e.y !== this._prevEndY) && (this._prevEndX = e.x, this._prevEndY = e.y, this._settleFrames = 30);
+                    const n = this.points[this.points.length - 1];
+                    n.x = e.x, n.y = e.y
+                }
+            }
+            if (this._settleFrames <= 0 && !this.isDragging) {
+                this.render();
+                return
+            }
+            
+            for (let e = 1; e < this.points.length - 1; e++) this.points[e].y += this.config.gravity;
+            const s = this.calculateSegmentLength();
+            for (let e = 0; e < this.config.iterations; e++) this.solveConstraints(s);
+            this._settleFrames--, this.render()
+        }
+        solveConstraints(t) {
+            const s = this.points.length - 1;
+            for (let e = 0; e < s; e++) {
+                const n = this.points[e],
+                    i = this.points[e + 1],
+                    o = i.x - n.x,
+                    a = i.y - n.y,
+                    r = Math.sqrt(o * o + a * a) || .001,
+                    g = (t - r) / r,
+                    l = o * .5 * g,
+                    h = a * .5 * g;
+                e > 0 && (n.x -= l, n.y -= h), e < s - 1 && (i.x += l, i.y += h)
+            }
+        }
+        calculateSegmentLength() {
+            const t = this.points[0],
+                s = this.points[this.points.length - 1],
+                e = s.x - t.x,
+                n = s.y - t.y;
+            return Math.sqrt(e * e + n * n) * this.config.slack / (this.points.length - 1)
+        }
+        render() {
+            const t = this.segmentElements;
+            for (let s = 0; s < t.length; s++) {
+                const e = this.points[s],
+                    n = this.points[s + 1],
+                    i = n.x - e.x,
+                    o = n.y - e.y,
+                    a = t[s];
+                a.style.width = `${Math.sqrt(i * i + o * o)}px`, a.style.transform = `translate(${e.x}px, ${e.y}px) rotate(${Math.atan2(o, i)}rad)`
+            }
+            this.config.draggable && (this.updateDragHandlePosition(this.startHandle, this.points[0]), this.updateDragHandlePosition(this.endHandle, this.points[this.points.length - 1]))
+        }
+        updateDragHandlePosition(t, s) {
+            const e = this.config.dragHandleSize / 2;
+            t.style.left = `${s.x - e}px`, t.style.top = `${s.y - e}px`
+        }
+        destroy() {
+            this.config.draggable && (c.delete(this), H())
+        }
+    }
+    const y = new Set;
+    let x = !1;
+    const E = new WeakMap;
+
+    function z() {
+        x || (x = !0, document.addEventListener("mousemove", S), document.addEventListener("mouseup", C))
+    }
+
+    function X() {
+        !x || y.size > 0 || (x = !1, document.removeEventListener("mousemove", S), document.removeEventListener("mouseup", C))
+    }
+
+    function S(f) {
+        for (const t of y) t.isDragging && t._onDrag(f)
+    }
+
+    function C(f) {
+        for (const t of y) t.isDragging && t._onStopDrag(f)
+    }
+/*
+    class Y {
+        constructor(t = {}) {
+            _(this, "config", {
+                color: "#000000",
+                dragHandleSize: 25,
+                gravity: 1,
+                iterations: 5,
+                lineThickness: 2,
+                segments: 20,
+                slack: 1.1,
+                snapRadius: 100,
+                snapTargetSelector: ".cable-connector",
+                draggable: !0,
+                static: !1
+            });
+            this.config = {
+                ...this.config,
+                ...t
+            }, this.start = this.config.start, this.end = this.config.end, this.isDragging = !1, this.draggedEnd = null, this._prevStartX = NaN, this._prevStartY = NaN, this._prevEndX = NaN, this._prevEndY = NaN, this._settleFrames = 60, this._ctx = null, this._canvas = null, this.points = this.initializePoints(), this.config.draggable && (this.setupDragHandles(), z(), y.add(this))
+        }
+        _attachCanvas(t, s) {
+            this._ctx = t, this._canvas = t.canvas, this._handlesContainer && (this._handlesContainer.style.zIndex = String(s), this._canvas.parentNode.appendChild(this._handlesContainer))
+        }
+        initializePoints() {
+            const t = this.getElementCenter(this.start),
+                s = this.getElementCenter(this.end),
+                e = s.x - t.x,
+                n = s.y - t.y,
+                i = Math.sqrt(e * e + n * n),
+                o = this.config.maxSegmentLength || 30,
+                a = Math.max(this.config.segments, Math.ceil(i / o)),
+                g = i * this.config.slack / (a - 1),
+                l = [new d(t.x, t.y)];
+            for (let h = 1; h < a - 1; h++) {
+                const p = h / (a - 1);
+                l.push(new d(t.x + e * p + (Math.random() - .5) * g, t.y + n * p + (Math.random() - .5) * g))
+            }
+            return l.push(new d(s.x, s.y)), l
+        }
+        getElementCenter(t) {
+            if (t === null) return null;
+            const s = t.x,
+                e = t.y;
+            if (typeof t.getBoundingClientRect != "function" && s !== void 0 && e !== void 0) return {
+                x: s,
+                y: e
+            };
+            const n = t;
+            let i = E.get(n);
+            (!i || this._frame === void 0 || i.frame !== this._frame) && (i = {
+                rect: n.getBoundingClientRect(),
+                frame: this._frame
+            }, E.set(n, i));
+            const {
+                rect: o
+            } = i, a = this.config.static ? window.scrollX : 0, r = this.config.static ? window.scrollY : 0;
+            return {
+                x: o.left + o.width / 2 + a,
+                y: o.top + o.height / 2 + r
+            }
+        }
+        setupDragHandles() {
+            this.startHandle = this.createDragHandle(), this.endHandle = this.createDragHandle(), this._handlesContainer = document.createElement("div"), this._handlesContainer.style.cssText = `position:${this.config.static ? "absolute" : "fixed"};top:0;left:0;pointer-events:none;`, this._handlesContainer.appendChild(this.startHandle), this._handlesContainer.appendChild(this.endHandle), document.body.appendChild(this._handlesContainer), this.startHandle.addEventListener("mousedown", t => this._onDragStart(t, "start")), this.endHandle.addEventListener("mousedown", t => this._onDragStart(t, "end"))
+        }
+        createDragHandle() {
+            const t = document.createElement("div");
+            t.classList.add("cable-drag-handle");
+            const s = `${this.config.dragHandleSize}px`;
+            return t.style.cssText = `width:${s};height:${s};position:absolute;border-radius:50%;background:transparent;pointer-events:all;cursor:move;z-index:9999;`, t
+        }
+        _onDragStart(t, s) {
+            this.isDragging = !0, this._settleFrames = 30, this.draggedEnd = s, s === "start" ? this.start = null : this.end = null
+        }
+        startDragging(t, s) {
+            this._onDragStart(t, s)
+        }
+        _onDrag(t) {
+            if (!this.isDragging) return;
+            const s = t.clientX + (this.config.static ? window.scrollX : 0),
+                e = t.clientY + (this.config.static ? window.scrollY : 0);
+            if (this.draggedEnd === "start") this.points[0].x = s, this.points[0].y = e;
+            else {
+                const n = this.points[this.points.length - 1];
+                n.x = s, n.y = e
+            }
+            this.update()
+        }
+        drag(t) {
+            this._onDrag(t)
+        }
+        _onStopDrag() {
+            if (!this.isDragging) return;
+            const t = this.draggedEnd === "start" ? 0 : this.points.length - 1,
+                s = this.points[t],
+                e = this.findSnapTarget(s.x, s.y);
+            if (e) {
+                this.draggedEnd === "start" ? this.start = e : this.end = e;
+                const n = this.getElementCenter(e);
+                s.x = n.x, s.y = n.y
+            } else {
+                console.log("No connection point (Y)");
+            }
+            this.isDragging = !1, this.draggedEnd = null, this._settleFrames = 30, this.update()
+        }
+        stopDragging() {
+            this._onStopDrag()
+        }
+        findSnapTarget(t, s) {
+            const e = document.querySelectorAll(this.config.snapTargetSelector);
+            let n = null,
+                i = this.config.snapRadius ** 2;
+            for (let o = 0; o < e.length; o++) {
+                const a = e[o],
+                    r = a.getBoundingClientRect(),
+                    g = r.left + r.width / 2 + (this.config.static ? window.scrollX : 0),
+                    l = r.top + r.height / 2 + (this.config.static ? window.scrollY : 0),
+                    h = t - g,
+                    p = s - l,
+                    m = h * h + p * p;
+                m <= i && (i = m, n = a)
+            }
+            return n
+        }
+        update(t = Symbol()) {
+            if (this._frame = t, this.start) {
+                const e = this.getElementCenter(this.start);
+                e && ((e.x !== this._prevStartX || e.y !== this._prevStartY) && (this._prevStartX = e.x, this._prevStartY = e.y, this._settleFrames = 30), this.points[0].x = e.x, this.points[0].y = e.y)
+            }
+            if (this.end) {
+                const e = this.getElementCenter(this.end);
+                if (e) {
+                    (e.x !== this._prevEndX || e.y !== this._prevEndY) && (this._prevEndX = e.x, this._prevEndY = e.y, this._settleFrames = 30);
+                    const n = this.points[this.points.length - 1];
+                    n.x = e.x, n.y = e.y
+                }
+            }
+            if (this._settleFrames <= 0 && !this.isDragging) return;
+            for (let e = 1; e < this.points.length - 1; e++) this.points[e].y += this.config.gravity;
+            const s = this.calculateSegmentLength();
+            for (let e = 0; e < this.config.iterations; e++) this.solveConstraints(s);
+            this._settleFrames--
+        }
+        solveConstraints(t) {
+            const s = this.points.length - 1;
+            for (let e = 0; e < s; e++) {
+                const n = this.points[e],
+                    i = this.points[e + 1],
+                    o = i.x - n.x,
+                    a = i.y - n.y,
+                    r = Math.sqrt(o * o + a * a) || .001,
+                    g = (t - r) / r,
+                    l = o * .5 * g,
+                    h = a * .5 * g;
+                e > 0 && (n.x -= l, n.y -= h), e < s - 1 && (i.x += l, i.y += h)
+            }
+        }
+        calculateSegmentLength() {
+            const t = this.points[0],
+                s = this.points[this.points.length - 1],
+                e = s.x - t.x,
+                n = s.y - t.y;
+            return Math.sqrt(e * e + n * n) * this.config.slack / (this.points.length - 1)
+        }
+        draw() {
+            const t = this._ctx;
+            if (!t) return;
+            t.strokeStyle = this.config.color, t.lineWidth = this.config.lineThickness, t.beginPath();
+            const s = this.points;
+            t.moveTo(s[0].x, s[0].y);
+            for (let e = 1; e < s.length; e++) t.lineTo(s[e].x, s[e].y);
+            if (t.stroke(), this.config.draggable) {
+                const e = this.config.dragHandleSize / 2,
+                    n = s[0],
+                    i = s[s.length - 1];
+                this.startHandle.style.left = `${n.x - e}px`, this.startHandle.style.top = `${n.y - e}px`, this.endHandle.style.left = `${i.x - e}px`, this.endHandle.style.top = `${i.y - e}px`
+            }
+        }
+        destroy() {
+            this.config.draggable && (y.delete(this), X(), this._handlesContainer && this._handlesContainer.remove())
+        }
+    }
+    */
+    class R {
+        /* PATCHBAY CLASS */
+        constructor(t = {}) {
+            _(this, "config", {
+                container: document.body,
+                gravity: 1,
+                iterations: 5,
+                color: "#000000",
+                slack: 1.1,
+                segments: 20,
+                snapRadius: 100,
+                dragHandleSize: 20,
+                lineThickness: 2,
+                snapTargetSelector: ".cable-connector",
+                draggable: !0,
+                zIndex: 9999,
+                static: !1,
+                canvas: !1
+            });
+            if (this.config = {
+                ...this.config,
+                ...t
+            }, this.cables = [], this._rafId = null, this._frame = 0, this._ctx = null, !this.config.container) throw new Error("No container element provided for patchbay");
+            this.root = this.config.canvas ? this.createCanvasRoot() : this.createRootElement(), this.config.container.appendChild(this.root)
+        }
+        createRootElement() {
+            const t = document.createElement("div");
+            return t.classList.add("patchbay-container"), Object.assign(t.style, {
+                position: this.config.static ? "absolute" : "fixed",
+                top: "0",
+                left: "0",
+                width: "100%",
+                height: "100%",
+                zIndex: String(this.config.zIndex),
+                pointerEvents: "none"
+            }), this.config.static ? t.style.minHeight = "100vh" : t.style.inset = "0", t
+        }
+        createCanvasRoot() {
+            const t = document.createElement("canvas");
+            t.classList.add("patchbay-canvas"), t.style.cssText = `position:fixed;top:0;left:0;pointer-events:none;z-index:${this.config.zIndex};`;
+            const s = () => {
+                const n = window.devicePixelRatio || 1;
+                t.width = window.innerWidth * n, t.height = window.innerHeight * n, t.style.width = window.innerWidth + "px", t.style.height = window.innerHeight + "px"
+            };
+            s();
+            const e = t.getContext("2d");
+            return this._ctx = e, window.addEventListener("resize", s), this._onResize = s, t
+        }
+        _createCable(t) {
+            const s = {
+                ...this.config,
+                ...t
+            };
+            delete s.container, delete s.zIndex;
+            const e = this.config.canvas ? new Y(s) : new L(s);
+            return this.config.canvas && this._ctx && e._attachCanvas(this._ctx, this.config.zIndex), this.cables.push(e), this.config.canvas || this.root.appendChild(e.element), e
+        }
+        connect(t, s, e = {}) {
+            return this._createCable({
+                start: t,
+                end: s,
+                ...e
+            })
+        }
+        connectPoints(t, s, e = {}) {
+            return this._createCable({
+                start: t,
+                end: s,
+                ...e
+            })
+        }
+        startCable(t, s = {}) {
+            const e = this._createCable({
+                start: t,
+                end: t,
+                ...s
+            });
+            return e.startDragging(null, "end"), e.update(), this._renderCanvas(), e
+        }
+        removeCable(t) {
+            const s = this.cables.indexOf(t);
+            s > -1 && (t.destroy(), this.config.canvas || this.root.removeChild(t.element), this.cables.splice(s, 1), this._renderCanvas())
+        }
+        clear() {
+            for (let t = this.cables.length - 1; t >= 0; t--) this.cables[t].destroy(), this.config.canvas || this.root.removeChild(this.cables[t].element);
+            if (this.cables.length = 0, this._ctx) {
+                const t = this._ctx,
+                    s = window.devicePixelRatio || 1;
+                t.save(), t.setTransform(1, 0, 0, 1, 0, 0), t.clearRect(0, 0, window.innerWidth * s, window.innerHeight * s), t.restore()
+            }
+        }
+        update() {
+            this._frame++;
+            const t = Symbol(),
+                s = this.cables;
+            for (let e = 0, n = s.length; e < n; e++){
+                if(s[e].points[0].oldX < 0){
+                    console.log("Removing cable");
+                    this.removeCable(s[e]);
+                } else {
+                 s[e].update(t);
+                }
+            }
+            this._renderCanvas()
+            
+        }
+        _renderCanvas() {
+            if (this._ctx) {
+                const t = this._ctx,
+                    s = window.devicePixelRatio || 1,
+                    e = this.cables;
+                t.save(), t.setTransform(1, 0, 0, 1, 0, 0), t.clearRect(0, 0, window.innerWidth * s, window.innerHeight * s), t.restore(), t.save();
+                const n = this.config.static ? window.scrollX : 0,
+                    i = this.config.static ? window.scrollY : 0;
+                t.setTransform(s, 0, 0, s, -n * s, -i * s);
+                for (let o = 0, a = e.length; o < a; o++) e[o].draw();
+                t.restore()
+            }
+        }
+        start() {
+            this.isRunning || (this.isRunning = !0, this._tick())
+        }
+        _tick() {
+            this.isRunning && (this.update(), this._rafId = requestAnimationFrame(() => this._tick()))
+        }
+        stop() {
+            this.isRunning = !1, this._rafId !== null && (cancelAnimationFrame(this._rafId), this._rafId = null)
+        }
+        destroy() {
+            this.stop(), this.clear(), this._onResize && window.removeEventListener("resize", this._onResize), this.root.parentNode && this.root.parentNode.removeChild(this.root)
+        }
+    }
+    return R
+    
+}));
+//# sourceMappingURL=patchbay.umd.js.map

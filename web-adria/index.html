@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Patchbay.js testing</title>
+    <link rel="stylesheet" href="style.css" />
+    <style>
+      .connector.clickable {
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+
+    <script>
+      let html = ''
+      html += 
+      '' + 
+      '<div class="panel"> <div class="port-grid">';
+
+      for(var row = 0; row < 30; row++) {
+        for(var col = 0; col < 20; col++){
+          // PROJECTES
+          if(row == 7 && col == 16){
+            html += createParentPatchpoint(row, col, "projectes", "Projectes");
+          } else if (row==6 && col==19){
+            html += createChildPatchpoint(row, col, "projectes", "Descartes");
+          } 
+          // ABOUT
+          else if (row == 18 && col == 4){
+            html += createParentPatchpoint(row, col, "about", "Sobre mi");
+          } else if (row == 14 && col == 10){
+            html += createChildPatchpoint(row, col, "about", "GitHub");
+          } else {
+            html += createBlankPatchpoint(row, col);
+          }
+        }
+      }
+
+      html += 
+      '</div></div>'
+
+      document.body.innerHTML += html;
+
+      function createParentPatchpoint(row, col, label, name){
+        str = 
+        `<div class="labeled-patchpoint"><div class="connector clickable blue" id="${label}" row="${row}" col="${col}"><div class="connector-inner"></div></div><h2><span>${name}</span></h2></div>`;
+        return str;
+      }
+
+      function createChildPatchpoint(row, col, label, name){
+        str = 
+        `<div class="labeled-patchpoint"><div class="connector yellow" id="${label}-${name}" row="${row}" col="${col}"><div class="connector-inner"></div></div><h2 hidden><span>${name}</span></h2></div>`;
+        return str;
+      }
+
+      function createBlankPatchpoint(row, col){
+        str = 
+        `<div class="connector yellow" row="${row}" col="${col}"><div class="connector-inner"></div></div>`;
+        return str;
+      }
+
+    </script>
+
+    <script src="./dist/patchbay.umd.js"></script>
+
+    <script>
+      const patchbay = new Patchbay({ 
+        gravity: 2, 
+        slack: 1.2,
+        snapRadius: 100,
+      });
+
+      document.querySelectorAll(".connector.clickable").forEach((el) => {
+        el.addEventListener("mousedown", (event) => {
+          if (event.button !== 0) return;
+          event.preventDefault();
+          patchbay.startCable(el, { 
+            color: '#DCD66A',
+            lineThickness: 5,
+          });
+          document.querySelectorAll(`[id^=${el.id}-]`).forEach((il) => {
+            // Turn related patchpoints to cyan
+            il.classList.add("cyan");
+            il.classList.remove("yellow");
+            il.classList.add("cable-connector");
+            // console.log(il.parentElement.children.item(1));
+            il.parentElement.children.item(1).removeAttribute("hidden");
+          });
+          document.querySelectorAll(`:not([id^=${el.id}]):not([class*="blue"])`).forEach((il) => {
+            // Turn all other patch points to yellow
+            il.classList.add("yellow");
+            il.classList.remove("cyan");
+            il.classList.remove("cable-connector");
+          });
+        });
+      });
+      
+      document.addEventListener("mouseup", (event) => {
+        document.querySelectorAll('.connector:not([class*="yellow"]):not([class*="blue"])').forEach((el) => {
+          // Turn all patch points to yellow, except for the blue ones
+          // and hide the related label
+          el.classList.add("yellow");
+          el.classList.remove("cyan");
+          el.parentElement.children.item(1).setAttribute("hidden", "");
+        });
+      });
+
+      patchbay.start();
+
+    function randomColor(){
+        const r = Math.floor(Math.random() * 256);
+        const g = Math.floor(Math.random() * 256);
+        const b = Math.floor(Math.random() * 256);
+        return 'rgb(' + r + ',' + g + ',' + b + ')';
+    }
+    </script>
+  </body>
+</html>
