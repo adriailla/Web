@@ -13,7 +13,12 @@
   --red:        #E15A51;
   --blue:       #253C78;
   --background: #070D08;
-  --patchpoint-height: 2rem;
+  /* --patchpoint-height: 30px; */
+}
+
+html{
+  box-sizing: border-box;
+  /* width: 100%; */
 }
 
 body {
@@ -22,10 +27,21 @@ body {
   color: var(--yellow);
   display: flex;
   flex-direction: column;
-  /* align-items: center; */
-  min-height: 100vh;
-  /* padding: 1.5rem 1rem; */
-  overflow: hidden;
+  /* overflow: hidden; */
+}
+
+.web-text{
+  background-color: var(--background);
+  position: absolute;
+  z-index: 2;
+  width: auto;
+  height: auto;
+  padding: 2rem;
+  align-self: center;
+  top: 50%;
+  margin-top: -3em;
+  border: 1px dashed var(--blue);
+  box-shadow: 0 0 16px 4px var(--yellow);
 }
 
 .title{
@@ -36,6 +52,7 @@ body {
   position: relative;
   z-index: 1;
 }
+
 
 .labeled-patchpoint{
   height: var(--patchpoint-height);
@@ -69,10 +86,10 @@ body {
 /* --- Patchbay panel --- */
 .panel {
   /* background: #18181b; */
-  width: 130%;
+  width: 100%;
   position: relative;
-  left: -10%;
-  top: 15%;
+  left: 0%;
+  top: 0%;
   /* max-width: 32rem; */
   display: flex;
   flex-direction: column;
@@ -89,8 +106,8 @@ body {
 
 .port-grid {
   display: grid;
-  grid-template-columns: repeat(30, 1fr);
-  gap: 0.5rem;
+  grid-template-columns: repeat(var(--cols), 1fr);
+  gap: 1.5rem;
 }
 
 /* --- Port connector --- */
@@ -104,6 +121,9 @@ body {
   align-items: center;
   justify-content: center;
   margin: 0 auto;
+}
+.connector.clickable {
+  cursor: pointer;
 }
 .connector-inner {
   width: 0.75rem;

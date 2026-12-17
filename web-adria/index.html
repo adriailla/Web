@@ -1,42 +1,56 @@
-<!doctype html>
-<html lang="en">
+<!DOCTYPE html>
+<html lang="ca">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Patchbay.js testing</title>
+    <title>Adrià Illa</title>
     <link rel="stylesheet" href="style.css" />
-    <style>
-      .connector.clickable {
-        cursor: pointer;
-      }
-    </style>
   </head>
   <body>
 
     <script>
-      let html = ''
+      var html = ''
       html += 
       '' + 
       '<div class="panel"> <div class="port-grid">';
 
-      for(var row = 0; row < 30; row++) {
-        for(var col = 0; col < 20; col++){
+      var PATCHPOINT_HEIGHT = 30;
+      // console.log(convertRemToPixels(0.5));
+      
+      var rows = Math.floor((window.innerHeight) / (PATCHPOINT_HEIGHT + convertRemToPixels(1.5)));
+      var cols = Math.floor((window.innerWidth)  / (PATCHPOINT_HEIGHT + convertRemToPixels(3)));
+
+      console.log(window.innerHeight, window.innerWidth);
+      console.log(rows, cols);
+
+      document.documentElement.style.setProperty('--patchpoint-height', PATCHPOINT_HEIGHT + "px");
+      // document.documentElement.style.setProperty('--window-width', window.innerWidth + "px");
+      document.documentElement.style.setProperty('--cols', cols);
+
+      
+
+      for(var row = 0; row < rows; row++) {
+        for(var col = 0; col < cols; col++){
+          var pos = `${row},${col}`;
+          
+          
           // PROJECTES
-          if(row == 7 && col == 16){
+          if(row == Math.ceil(rows*0.1) && col == Math.ceil(cols*0.2)){
             html += createParentPatchpoint(row, col, "projectes", "Projectes");
-          } else if (row==6 && col==19){
+          } else if (row == Math.ceil(rows*0.2) && col == Math.ceil(cols*0.6)){
             html += createChildPatchpoint(row, col, "projectes", "Descartes");
           } 
           // ABOUT
-          else if (row == 18 && col == 4){
+          else if (row == Math.ceil(rows*0.5) && col == Math.ceil(cols*0.15)){
             html += createParentPatchpoint(row, col, "about", "Sobre mi");
-          } else if (row == 14 && col == 10){
+          } else if (row == Math.ceil(rows*0.4) && col == Math.ceil(cols*0.5)){
             html += createChildPatchpoint(row, col, "about", "GitHub");
           } else {
             html += createBlankPatchpoint(row, col);
           }
         }
       }
+
 
       html += 
       '</div></div>'
@@ -45,32 +59,83 @@
 
       function createParentPatchpoint(row, col, label, name){
         str = 
-        `<div class="labeled-patchpoint"><div class="connector clickable blue" id="${label}" row="${row}" col="${col}"><div class="connector-inner"></div></div><h2><span>${name}</span></h2></div>`;
+        `<div class="labeled-patchpoint"><div class="connector clickable blue" id="${label}" data-row="${row}" data-col="${col}"><div class="connector-inner"></div></div><h2><span>${name}</span></h2></div>`;
         return str;
       }
 
       function createChildPatchpoint(row, col, label, name){
         str = 
-        `<div class="labeled-patchpoint"><div class="connector yellow" id="${label}-${name}" row="${row}" col="${col}"><div class="connector-inner"></div></div><h2 hidden><span>${name}</span></h2></div>`;
+        `<div class="labeled-patchpoint"><div class="connector yellow" id="${label}-${name}" data-row="${row}" data-col="${col}"><div class="connector-inner"></div></div><h2 hidden><span>${name}</span></h2></div>`;
         return str;
       }
 
       function createBlankPatchpoint(row, col){
         str = 
-        `<div class="connector yellow" row="${row}" col="${col}"><div class="connector-inner"></div></div>`;
+        `<div class="connector yellow" data-row="${row}" data-col="${col}"><div class="connector-inner"></div></div>`;
+        // `<div class="connector yellow" data-row="${row}" data-col="${col}"><div class="connector-inner">${row},${col}</div></div>`;
         return str;
       }
 
+      function convertRemToPixels(rem) {    
+        return rem * parseFloat(getComputedStyle(document.documentElement).fontSize);
+      }
+
     </script>
+
+    <div class="web-text">
+      <h2 class="title">Adrià Illa</h2>
+      <p>Hola! Connecta cables per veure més informació!</p>
+    </div>
 
     <script src="./dist/patchbay.umd.js"></script>
 
     <script>
       const patchbay = new Patchbay({ 
-        gravity: 2, 
-        slack: 1.2,
+        gravity: 10, 
+        slack: 1.5,
+        lineThickness: 5,
         snapRadius: 100,
       });
+
+
+      makeConnection([0.05,0.02], [0.1,0.1]);
+      makeConnection([0.12,0.12], [0.14,0.14]);
+      makeConnection([0.12,0.12], [0.14,0.14]);
+      makeConnection([0.12,0.12], [0.14,0.14]);
+      makeConnection([0.12,0.12], [0.14,0.14]);
+      makeConnection([0.12,0.12], [0.14,0.14]);
+      
+      makeConnection([0.2,0.2], [0.3,0.3]);
+      makeConnection([0.2,0.2], [0.3,0.3]);
+      makeConnection([0.2,0.2], [0.3,0.3]);
+      makeConnection([0.2,0.2], [0.3,0.3]);
+      makeConnection([0.2,0.2], [0.3,0.3]);
+      makeConnection([0.2,0.2], [0.3,0.3]);
+      
+      makeConnection([0.45,0.4], [0.5,0.5]);
+      makeConnection([0.45,0.4], [0.5,0.5]);
+      makeConnection([0.45,0.4], [0.5,0.5]);
+      makeConnection([0.45,0.4], [0.5,0.5]);
+      makeConnection([0.45,0.4], [0.5,0.5]);
+      makeConnection([0.45,0.4], [0.5,0.5]);
+      
+      makeConnection([0.6,0.6], [0.7,0.7]);
+      makeConnection([0.6,0.6], [0.7,0.7]);
+      makeConnection([0.6,0.6], [0.7,0.7]);
+      makeConnection([0.6,0.6], [0.7,0.7]);
+      makeConnection([0.6,0.6], [0.7,0.7]);
+      makeConnection([0.6,0.6], [0.7,0.7]);
+      // makeConnection([0.8,0.8], [0.9,0.9]);
+
+
+      function makeConnection(position1, position2){
+        patchbay.config.color = randomColor();
+        patchbay.connect(document.querySelector(`[data-row*="${Math.floor(rows*position1[0])}"][data-col="${Math.floor(cols*position1[1])}"]`), document.querySelector(`[data-row="${Math.floor(rows*position2[0])}"][data-col="${Math.floor(cols*position2[1])}"]`));
+      }
+      
+      // patchbay.connect(document.querySelector('[data-row*="12"][data-col="2"]'), document.querySelector('[data-row="13"][data-col="12"]'));
+
+
 
       document.querySelectorAll(".connector.clickable").forEach((el) => {
         el.addEventListener("mousedown", (event) => {
@@ -78,7 +143,8 @@
           event.preventDefault();
           patchbay.startCable(el, { 
             color: '#DCD66A',
-            lineThickness: 5,
+            gravity: 3,
+            slack: 1.1
           });
           document.querySelectorAll(`[id^=${el.id}-]`).forEach((il) => {
             // Turn related patchpoints to cyan
