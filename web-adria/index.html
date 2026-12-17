@@ -12,7 +12,8 @@
       var html = ''
       html += 
       '' + 
-      '<div class="panel"> <div class="port-grid">';
+      // '<div class="panel"> <div class="port-grid">';
+      '<div class="panel">';
 
       var PATCHPOINT_HEIGHT = 30;
       // console.log(convertRemToPixels(0.5));
@@ -29,27 +30,29 @@
 
       
 
-      for(var row = 0; row < rows; row++) {
-        for(var col = 0; col < cols; col++){
-          var pos = `${row},${col}`;
+      // for(var row = 0; row < rows; row++) {
+      //   for(var col = 0; col < cols; col++){
+      //     var pos = `${row},${col}`;
           
           
-          // PROJECTES
-          if(row == Math.ceil(rows*0.1) && col == Math.ceil(cols*0.2)){
-            html += createParentPatchpoint(row, col, "projectes", "Projectes");
-          } else if (row == Math.ceil(rows*0.2) && col == Math.ceil(cols*0.6)){
-            html += createChildPatchpoint(row, col, "projectes", "Descartes");
-          } 
-          // ABOUT
-          else if (row == Math.ceil(rows*0.5) && col == Math.ceil(cols*0.15)){
-            html += createParentPatchpoint(row, col, "about", "Sobre mi");
-          } else if (row == Math.ceil(rows*0.4) && col == Math.ceil(cols*0.5)){
-            html += createChildPatchpoint(row, col, "about", "GitHub");
-          } else {
-            html += createBlankPatchpoint(row, col);
-          }
-        }
-      }
+      //     // PROJECTES
+      //     if(row == Math.ceil(rows*0.1) && col == Math.ceil(cols*0.2)){
+      //       html += createParentPatchpoint(row, col, "projectes", "Projectes");
+      //     } else if (row == Math.ceil(rows*0.2) && col == Math.ceil(cols*0.6)){
+      //       html += createChildPatchpoint(row, col, "projectes", "Descartes");
+      //     } 
+      //     // ABOUT
+      //     else if (row == Math.ceil(rows*0.5) && col == Math.ceil(cols*0.15)){
+      //       html += createParentPatchpoint(row, col, "about", "Sobre mi");
+      //     } else if (row == Math.ceil(rows*0.4) && col == Math.ceil(cols*0.5)){
+      //       html += createChildPatchpoint(row, col, "about", "GitHub");
+      //     } else {
+      //       html += createBlankPatchpoint(row, col);
+      //     }
+      //   }
+      // }
+
+      html += createSection(Math.floor(rows*0.33), 12, "Projectes");
 
 
       html += 
@@ -73,6 +76,23 @@
         str = 
         `<div class="connector yellow" data-row="${row}" data-col="${col}"><div class="connector-inner"></div></div>`;
         // `<div class="connector yellow" data-row="${row}" data-col="${col}"><div class="connector-inner">${row},${col}</div></div>`;
+        return str;
+      }
+
+      function createSection(width, height, name){
+        iter = 0;
+        str = `<div id="${name}"" class="section">`;
+        for(var i=0; i<width; i++){
+          for(var j=0; j<height; j++){
+            if(i == Math.ceil(width/2) && j == 0){
+              str += createParentPatchpoint(i, j, name, name);
+            } else {
+              str += createBlankPatchpoint(i, j);
+            }
+            iter++;
+          }
+        }
+        str += "</div>";
         return str;
       }
 
