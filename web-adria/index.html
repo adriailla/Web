@@ -52,7 +52,7 @@
       //   }
       // }
 
-      html += createSection(Math.floor(rows*0.33), 12, "Projectes");
+      html += createSection(12, 12, "Projectes");
 
 
       html += 
@@ -80,6 +80,9 @@
       }
 
       function createSection(width, height, name){
+        //TODO: INPUT SHOULD BE WIDTH IN % OR AT LEAST JUST HEIGHT (in this case, all widths would be 33%)
+        width = Math.floor(width*0.33);
+        height = height * 3;
         iter = 0;
         str = `<div id="${name}"" class="section">`;
         for(var i=0; i<width; i++){
