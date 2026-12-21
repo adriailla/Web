@@ -22,7 +22,7 @@ html{
 }
 
 body {
-  font-family: Oswald, Roboto, sans-serif;
+  font-family: monospace, Oswald, Roboto, sans-serif;
   background: var(--background);
   color: var(--yellow);
   display: flex;
@@ -40,19 +40,60 @@ body {
   align-self: center;
   top: 50%;
   margin-top: -3em;
-  border: 1px dashed var(--blue);
-  box-shadow: 0 0 16px 4px var(--yellow);
+  border: 1px solid var(--yellow);
 }
 
-.title{
+.web-text.main{
+  box-shadow: 0 0 2px 3px #f4eea0;
+}
+
+.web-text a{
+  color: var(--cyan);
+}
+
+.web-text.top{
+  top: 0%;
+  margin-top: 2%;
+  width: 55%;
+}
+
+.two-cols{
+  display: flex;
+  align-items: center;
+  gap: 2%;
+  padding-top: 5%;
+}
+
+
+h2.title{
   font-size: 200%;
-  margin: 0 0;
+  margin: 0 0 5% 0;
   text-align: center;
   overflow: visible;
   position: relative;
   z-index: 1;
 }
 
+h3.title{
+  font-size: 150%;
+  margin: 0 0;
+  /* text-align: center; */
+  overflow: visible;
+  position: relative;
+  z-index: 1;
+}
+
+hr {
+  border: 1px solid var(--yellow);
+  width: 55%;
+  margin: 5% auto;
+}
+
+.cable-segment, .cable-container, .patchbay-container{
+  position: relative;
+  z-index: -1;
+  cursor:none;
+}
 
 .labeled-patchpoint{
   height: var(--patchpoint-height);
@@ -132,14 +173,16 @@ body {
   background: #71717a;
 }
 .connector.blue {
+  box-shadow: 0 0 2px 2px #6a91fc;
   border-color: #253C78;
 }
 .connector.yellow {
-  border-color: #DCD66A;
+  border-color: var(--yellow);
 }
 .connector.cyan {
-  border-color: #63A2BB;
+  box-shadow: 0 0 2px 2px #4a5255;
+  border-color: var(--cyan);
 }
 .connector.red {
-  border-color: #E15A51;
+  border-color: var(--red);
 }

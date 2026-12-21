@@ -3,8 +3,8 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Adrià Illa</title>
-    <link rel="stylesheet" href="style.css" />
+    <title>Descartes | Adrià Illa</title>
+    <link rel="stylesheet" href="../style.css" />
   </head>
   <body>
 
@@ -32,22 +32,7 @@
       for(var row = 0; row < rows; row++) {
         for(var col = 0; col < cols; col++){
           var pos = `${row},${col}`;
-          
-          
-          // PROJECTES
-          if(row == Math.ceil(rows*0.1) && col == Math.ceil(cols*0.2)){
-            html += createParentPatchpoint(row, col, "projectes", "Projectes");
-          } else if (row == Math.ceil(rows*0.2) && col == Math.ceil(cols*0.6)){
-            html += createChildPatchpoint(row, col, "projectes", "Descartes");
-          } 
-          // ABOUT
-          else if (row == Math.ceil(rows*0.5) && col == Math.ceil(cols*0.15)){
-            html += createParentPatchpoint(row, col, "about", "Sobre mi");
-          } else if (row == Math.ceil(rows*0.4) && col == Math.ceil(cols*0.5)){
-            html += createChildPatchpoint(row, col, "about", "GitHub");
-          } else {
-            html += createBlankPatchpoint(row, col);
-          }
+          html += createBlankPatchpoint(row, col);
         }
       }
 
@@ -81,23 +66,15 @@
       }
 
     </script>
-
-    <div class="web-text">
-      <h2 class="title">Adrià Illa</h2>
-      <p>Hola! Connecta cables per veure més informació!</p>
-    </div>
-
-    <script src="./dist/patchbay.umd.js"></script>
-
+    <script src="../dist/patchbay.umd.js"></script>
     <script>
-      const patchbay = new Patchbay({ 
+        const patchbay = new Patchbay({ 
         gravity: 10, 
         slack: 1.5,
         lineThickness: 5,
         snapRadius: 100,
       });
-
-
+      patchbay.start();
       makeConnection([0.05,0.02], [0.1,0.1]);
       makeConnection([0.12,0.12], [0.14,0.14]);
       makeConnection([0.12,0.12], [0.14,0.14]);
@@ -125,62 +102,31 @@
       makeConnection([0.6,0.6], [0.7,0.7]);
       makeConnection([0.6,0.6], [0.7,0.7]);
       makeConnection([0.6,0.6], [0.7,0.7]);
-      // makeConnection([0.8,0.8], [0.9,0.9]);
-
 
       function makeConnection(position1, position2){
         patchbay.config.color = randomColor();
         patchbay.connect(document.querySelector(`[data-row*="${Math.floor(rows*position1[0])}"][data-col="${Math.floor(cols*position1[1])}"]`), document.querySelector(`[data-row="${Math.floor(rows*position2[0])}"][data-col="${Math.floor(cols*position2[1])}"]`));
       }
-      
-      // patchbay.connect(document.querySelector('[data-row*="12"][data-col="2"]'), document.querySelector('[data-row="13"][data-col="12"]'));
 
-
-
-      document.querySelectorAll(".connector.clickable").forEach((el) => {
-        el.addEventListener("mousedown", (event) => {
-          if (event.button !== 0) return;
-          event.preventDefault();
-          patchbay.startCable(el, { 
-            color: '#DCD66A',
-            gravity: 3,
-            slack: 1.1
-          });
-          document.querySelectorAll(`[id^=${el.id}-]`).forEach((il) => {
-            // Turn related patchpoints to cyan
-            il.classList.add("cyan");
-            il.classList.remove("yellow");
-            il.classList.add("cable-connector");
-            // console.log(il.parentElement.children.item(1));
-            il.parentElement.children.item(1).removeAttribute("hidden");
-          });
-          document.querySelectorAll(`:not([id^=${el.id}]):not([class*="blue"])`).forEach((il) => {
-            // Turn all other patch points to yellow
-            il.classList.add("yellow");
-            il.classList.remove("cyan");
-            il.classList.remove("cable-connector");
-          });
-        });
-      });
-      
-      document.addEventListener("mouseup", (event) => {
-        document.querySelectorAll('.connector:not([class*="yellow"]):not([class*="blue"])').forEach((el) => {
-          // Turn all patch points to yellow, except for the blue ones
-          // and hide the related label
-          el.classList.add("yellow");
-          el.classList.remove("cyan");
-          el.parentElement.children.item(1).setAttribute("hidden", "");
-        });
-      });
-
-      patchbay.start();
-
-    function randomColor(){
+      function randomColor(){
         const r = Math.floor(Math.random() * 256);
         const g = Math.floor(Math.random() * 256);
         const b = Math.floor(Math.random() * 256);
         return 'rgb(' + r + ',' + g + ',' + b + ')';
     }
     </script>
-  </body>
-</html>
+
+
+    <div class="web-text top">
+      <h2 class="title">Descartes (2023)</h2>
+      <div class="two-cols">
+        <div class="col-1">
+            <iframe width="460em" height="270em" src="https://www.youtube.com/embed/LkBqvGtKmag?si=ypdIOj1uDLbqIVyI" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+        </div>
+        <div class="col-2">
+            <p>Descartes és una recreació del mòdul d'Eurorack <a href="https://www.makenoisemusic.com/modules/rene/" target="_blank">Renée</a>, de Make Noise, feta dins de <a href="https://cycling74.com/products/max" target="_blank">Max</a>.</p><br/>
+            <p>Descartes té tres seqüències paral·leles, de 16 passos cadascuna. Per cada seqüència es pot canviar, de manera independent, el tempo, passos actius, destinació, rang i quantització.</p><br/>
+            <p>Permet enviar les seqüències a una varietat de paràmetres MIDI.</p>
+        </div>
+      </div>  
+    </div>

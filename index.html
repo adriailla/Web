@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="ca">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Adrià Illa</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+
+    <script>
+      var html = ''
+      html += 
+      '' + 
+      '<div class="panel"> <div class="port-grid">';
+
+      var PATCHPOINT_HEIGHT = 30;
+      // console.log(convertRemToPixels(0.5));
+      
+      var rows = Math.floor((window.innerHeight) / (PATCHPOINT_HEIGHT + convertRemToPixels(1.5)));
+      var cols = Math.floor((window.innerWidth)  / (PATCHPOINT_HEIGHT + convertRemToPixels(3)));
+
+      console.log(window.innerHeight, window.innerWidth);
+      console.log(rows, cols);
+
+      document.documentElement.style.setProperty('--patchpoint-height', PATCHPOINT_HEIGHT + "px");
+      // document.documentElement.style.setProperty('--window-width', window.innerWidth + "px");
+      document.documentElement.style.setProperty('--cols', cols);
+
+      
+
+      for(var row = 0; row < rows; row++) {
+        for(var col = 0; col < cols; col++){
+          var pos = `${row},${col}`;
+          
+          
+          // PROJECTES
+          if(row == Math.ceil(rows*0.1) && col == Math.ceil(cols*0.2)){
+            html += createParentPatchpoint(row, col, "projectes", "Projectes");
+          } else if (row == Math.ceil(rows*0.2) && col == Math.ceil(cols*0.6)){
+            html += createChildPatchpoint(row, col, "projectes", "Descartes");
+          // } else if (row == Math.ceil(rows*0.7) && col == Math.ceil(cols*0.15)){
+          //   html += createChildPatchpoint(row, col, "projectes", "Joystick");
+          } else if (row == Math.ceil(rows*0.35) && col == Math.ceil(cols*0.05)){
+            html += createChildPatchpoint(row, col, "projectes", "bdd.exe");
+          } else if (row == Math.ceil(rows*0.8) && col == Math.ceil(cols*0.8)){
+            html += createChildPatchpoint(row, col, "projectes", "sonoRenfe");
+          } else if (row == Math.ceil(rows*0.25) && col == Math.ceil(cols*0.3)){
+            html += createChildPatchpoint(row, col, "projectes", "The Grass is Greener");
+          } else if (row == Math.ceil(rows*0.85) && col == Math.ceil(cols*0.5)){
+            html += createChildPatchpoint(row, col, "projectes", "Launchpad Sequencer");
+          } else if (row == Math.ceil(rows*0.1) && col == Math.ceil(cols*0.4)){
+            html += createChildPatchpoint(row, col, "projectes", "Visió general");
+          }
+          // ABOUT
+          else if (row == Math.ceil(rows*0.5) && col == Math.ceil(cols*0.15)){
+            html += createParentPatchpoint(row, col, "about", "Sobre mi");
+          } else if (row == Math.ceil(rows*0.35) && col == Math.ceil(cols*0.5)){
+            html += createChildPatchpoint(row, col, "about", "GitHub");
+          } else if (row == Math.ceil(rows*0.2) && col == Math.ceil(cols*0.8)){
+            html += createChildPatchpoint(row, col, "about", "CV");
+          } else if (row == Math.ceil(rows*0.6) && col == Math.ceil(cols*0.2)){
+            html += createChildPatchpoint(row, col, "about", "Qui sóc");
+          } else if (row == Math.ceil(rows*0.1) && col == Math.ceil(cols*0.5)){
+            html += createChildPatchpoint(row, col, "about", "Visió general");
+          }
+          // CONTACTE
+          else if (row == Math.ceil(rows*0.4) && col == Math.ceil(cols*0.7)){
+            html += createParentPatchpoint(row, col, "contacte", "Contacte");
+          } else if (row == Math.ceil(rows*0.2) && col == Math.ceil(cols*0.45)){
+            html += createChildPatchpoint(row, col, "contacte", "Contacta amb mi");
+          } 
+          // BLANK
+          else {
+            html += createBlankPatchpoint(row, col);
+          }
+        }
+      }
+
+
+      html += 
+      '</div></div>'
+
+      document.body.innerHTML += html;
+
+      function createParentPatchpoint(row, col, label, name){
+        str = 
+        `<div class="labeled-patchpoint"><div class="connector clickable blue" id="${label}" data-row="${row}" data-col="${col}"><div class="connector-inner"></div></div><h2><span>${name}</span></h2></div>`;
+        return str;
+      }
+
+      function createChildPatchpoint(row, col, label, name){
+        str = 
+        `<div class="labeled-patchpoint"><div class="connector yellow" id="${label}-${name.replaceAll(" ", "_")}" data-row="${row}" data-col="${col}"><div class="connector-inner"></div></div><h2 hidden><span>${name}</span></h2></div>`;
+        return str;
+      }
+
+      function createBlankPatchpoint(row, col){
+        str = 
+        `<div class="connector yellow" data-row="${row}" data-col="${col}"><div class="connector-inner"></div></div>`;
+        // `<div class="connector yellow" data-row="${row}" data-col="${col}"><div class="connector-inner">${row},${col}</div></div>`;
+        return str;
+      }
+
+      function convertRemToPixels(rem) {    
+        return rem * parseFloat(getComputedStyle(document.documentElement).fontSize);
+      }
+
+    </script>
+
+    <div class="web-text main">
+      <h2 class="title">Adrià Illa</h2>
+      <p>Hola! Connecta cables per veure més informació!</p>
+    </div>
+
+    <script src="./dist/patchbay.umd.js"></script>
+
+    <script>
+      const patchbay = new Patchbay({ 
+        gravity: 10, 
+        slack: 1.1,
+        lineThickness: 5,
+        snapRadius: 100,
+      });
+
+
+      makeConnection([0.05,0.02], [0.1,0.1]);
+      makeConnection([0.22,0.12], [0.17,0.2]);
+      makeConnection([0.42,0.16], [0.34,0.24]);
+      makeConnection([0.60,0.05], [0.54,0.23]);
+      // makeConnection([0.12,0.12], [0.14,0.14]);
+      // makeConnection([0.12,0.12], [0.14,0.14]);
+      
+      makeConnection([0.24,0.2], [0.3,0.3]);
+      makeConnection([0.7,0.23], [0.6,0.3]);
+      makeConnection([0.9,0.28], [0.8,0.15]);
+      // makeConnection([0.2,0.2], [0.3,0.3]);
+      // makeConnection([0.2,0.2], [0.3,0.3]);
+      // makeConnection([0.2,0.2], [0.3,0.3]);
+      
+      makeConnection([0.25,0.4], [0.1,0.5]);
+      makeConnection([0.45,0.4], [0.65,0.55]);
+      makeConnection([0.45,0.5], [0.7,0.3]);
+      // makeConnection([0.45,0.4], [0.5,0.5]);
+      // makeConnection([0.45,0.4], [0.5,0.5]);
+      // makeConnection([0.45,0.4], [0.5,0.5]);
+      
+      makeConnection([0.6,0.6], [0.7,0.7]);
+      makeConnection([0.1,0.6], [0.25,0.7]);
+      makeConnection([0.8,0.65], [0.75,0.67]);
+      makeConnection([0.9,0.6], [0.9,0.35]);
+      makeConnection([0.3,0.8], [0.6,0.75]);
+      makeConnection([0.35,0.9], [0.15,0.7]);
+      makeConnection([0.1,0.95], [0.2,0.8]);
+      makeConnection([0.65,0.95], [0.5,0.8]);
+      makeConnection([0.75,0.95], [0.85,0.8]);
+
+
+      function makeConnection(position1, position2){
+        patchbay.config.color = randomColor();
+        // patchbay.config.slack = 0.5 + Math.random()*1.2;
+        
+        patchbay.connect(document.querySelector(`[data-row*="${Math.floor(rows*position1[0])}"][data-col="${Math.floor(cols*position1[1])}"]`), document.querySelector(`[data-row="${Math.floor(rows*position2[0])}"][data-col="${Math.floor(cols*position2[1])}"]`));
+      }
+      
+      // patchbay.connect(document.querySelector('[data-row*="12"][data-col="2"]'), document.querySelector('[data-row="13"][data-col="12"]'));
+
+
+      document.querySelectorAll(".connector.clickable").forEach((el) => {
+        el.addEventListener("mousedown", (event) => {
+          if (event.button !== 0) return;
+          event.preventDefault();
+          patchbay.startCable(el, { 
+            color: '#DCD66A',
+            gravity: 3,
+            slack: 1.1
+          });
+          document.querySelectorAll(`[id^=${el.id}-]`).forEach((il) => {
+            // Turn related patchpoints to cyan
+            il.classList.add("cyan");
+            il.classList.remove("yellow");
+            il.classList.add("cable-connector");
+            // console.log(il.parentElement.children.item(1));
+            il.parentElement.children.item(1).removeAttribute("hidden");
+          });
+          document.querySelectorAll(`:not([id^=${el.id}]):not([class*="clickable"])`).forEach((il) => {
+            // Turn all other patch points to yellow
+            il.classList.add("yellow");
+            il.classList.remove("cyan");
+            il.classList.remove("cable-connector");
+          });
+          document.querySelectorAll(`[class*="clickable"]:not([id*="-"]):not([id^=${el.id}])`).forEach((il) => {
+            il.parentElement.children.item(1).setAttribute("hidden", "");
+            il.classList.add("yellow");
+            il.classList.remove("blue");
+          });
+            
+        });
+        /*
+        el.addEventListener("touchstart", (event) => {
+          console.log("TOUCH");
+          
+          if (event.button !== 0) return;
+          event.preventDefault();
+          patchbay.startCable(el, { 
+            color: '#DCD66A',
+            gravity: 3,
+            slack: 1.1
+          });
+          document.querySelectorAll(`[id^=${el.id}-]`).forEach((il) => {
+            // Turn related patchpoints to cyan
+            il.classList.add("cyan");
+            il.classList.remove("yellow");
+            il.classList.add("cable-connector");
+            // console.log(il.parentElement.children.item(1));
+            il.parentElement.children.item(1).removeAttribute("hidden");
+          });
+          document.querySelectorAll(`:not([id^=${el.id}]):not([class*="blue"])`).forEach((il) => {
+            // Turn all other patch points to yellow
+            il.classList.add("yellow");
+            il.classList.remove("cyan");
+            il.classList.remove("cable-connector");
+          });
+        });
+        */
+      });
+      
+      document.addEventListener("mouseup", (event) => {
+        document.querySelectorAll('.connector:not([class*="yellow"]):not([class*="blue"])').forEach((el) => {
+          // Turn all patch points to yellow, except for the blue ones
+          // and hide the related label
+          el.classList.add("yellow");
+          el.classList.remove("cyan");
+          el.parentElement.children.item(1).setAttribute("hidden", "");
+        });
+        document.querySelectorAll(`[class*="clickable"]`).forEach((el) => {
+          el.parentElement.children.item(1).removeAttribute("hidden");
+          el.classList.remove("yellow");
+          el.classList.add("blue");
+          console.log(el.parentElement);
+          
+        });
+      });
+
+      patchbay.start();
+
+    function randomColor(){
+        const r = 128 + Math.floor(Math.random() * 128);
+        const g = 128 + Math.floor(Math.random() * 128);
+        const b = 128 + Math.floor(Math.random() * 128);
+        return 'rgb(' + r + ',' + g + ',' + b + ')';
+    }
+    </script>
+  </body>
+</html>

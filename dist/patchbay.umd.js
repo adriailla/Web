@@ -4,6 +4,7 @@
  * added:
  *  - auto removing cable if connection point is too far away
  *  - redirect to webpage upon successful connection based on id
+ *  - change z-index to 0
  * following the example showcased in https://github.com/HelgeSverre/patchbay-js/blob/main/examples/basic-usage.html
  * 
  */
@@ -148,7 +149,7 @@
                 this.draggedEnd === "start" ? this.start = e : this.end = e;
                 const n = this.getElementCenter(e);
                 s.x = n.x, s.y = n.y
-                window.location.href = `./${e.id}.html`;
+                window.location.href = `./${e.id.normalize("NFD").replaceAll(/[\u0300-\u036f]/g, "").replaceAll("-","/").replaceAll(".","_")}.html`;
             } else {
                 console.log("No connection point (L)");
                 for(let i=0; i<this.points.length; i++){
@@ -467,7 +468,7 @@
                 lineThickness: 2,
                 snapTargetSelector: ".cable-connector",
                 draggable: !0,
-                zIndex: 9999,
+                zIndex: 0,
                 static: !1,
                 canvas: !1
             });

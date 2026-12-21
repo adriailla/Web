@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ca">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CV | Adrià Illa</title>
+    <link rel="stylesheet" href="../style.css" />
+  </head>
+  <body>
+
+    <script>
+      var html = ''
+      html += 
+      '' + 
+      '<div class="panel"> <div class="port-grid">';
+
+      var PATCHPOINT_HEIGHT = 30;
+      // console.log(convertRemToPixels(0.5));
+      
+      var rows = Math.floor((window.innerHeight) / (PATCHPOINT_HEIGHT + convertRemToPixels(1.5)));
+      var cols = Math.floor((window.innerWidth)  / (PATCHPOINT_HEIGHT + convertRemToPixels(3)));
+
+      console.log(window.innerHeight, window.innerWidth);
+      console.log(rows, cols);
+
+      document.documentElement.style.setProperty('--patchpoint-height', PATCHPOINT_HEIGHT + "px");
+      // document.documentElement.style.setProperty('--window-width', window.innerWidth + "px");
+      document.documentElement.style.setProperty('--cols', cols);
+
+      
+
+      for(var row = 0; row < rows; row++) {
+        for(var col = 0; col < cols; col++){
+          var pos = `${row},${col}`;
+          html += createBlankPatchpoint(row, col);
+        }
+      }
+
+
+      html += 
+      '</div></div>'
+
+      document.body.innerHTML += html;
+
+      function createParentPatchpoint(row, col, label, name){
+        str = 
+        `<div class="labeled-patchpoint"><div class="connector clickable blue" id="${label}" data-row="${row}" data-col="${col}"><div class="connector-inner"></div></div><h2><span>${name}</span></h2></div>`;
+        return str;
+      }
+
+      function createChildPatchpoint(row, col, label, name){
+        str = 
+        `<div class="labeled-patchpoint"><div class="connector yellow" id="${label}-${name}" data-row="${row}" data-col="${col}"><div class="connector-inner"></div></div><h2 hidden><span>${name}</span></h2></div>`;
+        return str;
+      }
+
+      function createBlankPatchpoint(row, col){
+        str = 
+        `<div class="connector yellow" data-row="${row}" data-col="${col}"><div class="connector-inner"></div></div>`;
+        // `<div class="connector yellow" data-row="${row}" data-col="${col}"><div class="connector-inner">${row},${col}</div></div>`;
+        return str;
+      }
+
+      function convertRemToPixels(rem) {    
+        return rem * parseFloat(getComputedStyle(document.documentElement).fontSize);
+      }
+
+    </script>
+    <script src="../dist/patchbay.umd.js"></script>
+    <script>
+        const patchbay = new Patchbay({ 
+        gravity: 10, 
+        slack: 1.5,
+        lineThickness: 5,
+        snapRadius: 100,
+      });
+      patchbay.start();
+      makeConnection([0.05,0.02], [0.1,0.1]);
+      makeConnection([0.12,0.12], [0.14,0.14]);
+      makeConnection([0.12,0.12], [0.14,0.14]);
+      makeConnection([0.12,0.12], [0.14,0.14]);
+      makeConnection([0.12,0.12], [0.14,0.14]);
+      makeConnection([0.12,0.12], [0.14,0.14]);
+      
+      makeConnection([0.2,0.2], [0.3,0.3]);
+      makeConnection([0.2,0.2], [0.3,0.3]);
+      makeConnection([0.2,0.2], [0.3,0.3]);
+      makeConnection([0.2,0.2], [0.3,0.3]);
+      makeConnection([0.2,0.2], [0.3,0.3]);
+      makeConnection([0.2,0.2], [0.3,0.3]);
+      
+      makeConnection([0.45,0.4], [0.5,0.5]);
+      makeConnection([0.45,0.4], [0.5,0.5]);
+      makeConnection([0.45,0.4], [0.5,0.5]);
+      makeConnection([0.45,0.4], [0.5,0.5]);
+      makeConnection([0.45,0.4], [0.5,0.5]);
+      makeConnection([0.45,0.4], [0.5,0.5]);
+      
+      makeConnection([0.6,0.6], [0.7,0.7]);
+      makeConnection([0.6,0.6], [0.7,0.7]);
+      makeConnection([0.6,0.6], [0.7,0.7]);
+      makeConnection([0.6,0.6], [0.7,0.7]);
+      makeConnection([0.6,0.6], [0.7,0.7]);
+      makeConnection([0.6,0.6], [0.7,0.7]);
+
+      function makeConnection(position1, position2){
+        patchbay.config.color = randomColor();
+        patchbay.connect(document.querySelector(`[data-row*="${Math.floor(rows*position1[0])}"][data-col="${Math.floor(cols*position1[1])}"]`), document.querySelector(`[data-row="${Math.floor(rows*position2[0])}"][data-col="${Math.floor(cols*position2[1])}"]`));
+      }
+
+      function randomColor(){
+        const r = Math.floor(Math.random() * 256);
+        const g = Math.floor(Math.random() * 256);
+        const b = Math.floor(Math.random() * 256);
+        return 'rgb(' + r + ',' + g + ',' + b + ')';
+    }
+    </script>
+
+
+    <div class="web-text top">
+      <h2 class="title">Currículum</h2>
+      <div class="two-cols">
+        <div class="col-1">
+            
+        </div>
+        <div class="col-2">
+          <p>En procés...</p>     
+        </div>
+      </div>  
+    </div>
