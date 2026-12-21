@@ -149,7 +149,7 @@
                 this.draggedEnd === "start" ? this.start = e : this.end = e;
                 const n = this.getElementCenter(e);
                 s.x = n.x, s.y = n.y
-                window.location.href = `./${e.id.normalize("NFD").replaceAll(/[\u0300-\u036f]/g, "").replaceAll("-","/").replaceAll(".","_")}.html`;
+                window.location.href = `./${e.id.normalize("NFD").replaceAll(/[\u0300-\u036f]/g, "").replaceAll("-","/").replaceAll(".","_").toLowerCase()}.html`;
             } else {
                 console.log("No connection point (L)");
                 for(let i=0; i<this.points.length; i++){
