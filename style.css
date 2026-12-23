@@ -110,12 +110,15 @@ hr {
   z-index: 2;
 }
 .labeled-patchpoint h2{
-  padding-top: var(--patchpoint-height);
+  margin-top: var(--patchpoint-height);
   font-size: xx-large;
   position: absolute;
   z-index: 1;
-  height: 0;
-  /* text-align: center; */
+  /* height: 0; */
+  text-align: center;
+  width: 15rem;
+  color: var(--yellow);
+  background-color: var(--background);
 }
 .labeled-patchpoint span{
   color: var(--yellow);

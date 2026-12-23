@@ -85,13 +85,13 @@
 
       function createParentPatchpoint(row, col, label, name){
         str = 
-        `<div class="labeled-patchpoint"><div class="connector clickable blue" id="${label}" data-row="${row}" data-col="${col}"><div class="connector-inner"></div></div><h2><span>${name}</span></h2></div>`;
+        `<div class="labeled-patchpoint"><div class="connector clickable blue" id="${label}" data-row="${row}" data-col="${col}"><div class="connector-inner"></div></div><h2>${name}</h2></div>`;
         return str;
       }
 
       function createChildPatchpoint(row, col, label, name){
         str = 
-        `<div class="labeled-patchpoint"><div class="connector yellow" id="${label}-${name.replaceAll(" ", "_")}" data-row="${row}" data-col="${col}"><div class="connector-inner"></div></div><h2 hidden><span>${name}</span></h2></div>`;
+        `<div class="labeled-patchpoint"><div class="connector yellow" id="${label}-${name.replaceAll(" ", "_")}" data-row="${row}" data-col="${col}"><div class="connector-inner"></div></div><h2 hidden>${name}</h2></div>`;
         return str;
       }
 
