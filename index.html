@@ -154,6 +154,9 @@
       
       // patchbay.connect(document.querySelector('[data-row*="12"][data-col="2"]'), document.querySelector('[data-row="13"][data-col="12"]'));
 
+      document.querySelectorAll(".cable-drag-handle").forEach((el) => {
+        el.remove();
+      })
 
       document.querySelectorAll(".connector.clickable").forEach((el) => {
         el.addEventListener("mousedown", (event) => {
