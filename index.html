@@ -91,7 +91,8 @@
 
       function createChildPatchpoint(row, col, label, name){
         str = 
-        `<div class="labeled-patchpoint"><div class="connector yellow" id="${label}-${name.replaceAll(" ", "_")}" data-row="${row}" data-col="${col}"><div class="connector-inner"></div></div><h2 hidden>${name}</h2></div>`;
+        // `<div class="labeled-patchpoint"><div class="connector yellow" id="${label}-${name.replaceAll(" ", "_")}" data-row="${row}" data-col="${col}"><div class="connector-inner"></div></div><h2 hidden>${name}</h2></div>`;
+        `<div class="labeled-patchpoint"><div class="connector yellow" id="${label}-${name.replaceAll(" ", "_")}" data-row="${row}" data-col="${col}"><div class="connector-inner"></div></div><h2 class="hidden">${name}</h2></div>`;
         return str;
       }
 
@@ -173,7 +174,9 @@
             il.classList.remove("yellow");
             il.classList.add("cable-connector");
             // console.log(il.parentElement.children.item(1));
-            il.parentElement.children.item(1).removeAttribute("hidden");
+            // il.parentElement.children.item(1).removeAttribute("hidden");
+            il.parentElement.children.item(1).classList.remove("hidden");
+            il.parentElement.children.item(1).classList.add("shown");
           });
           document.querySelectorAll(`:not([id^=${el.id}]):not([class*="clickable"])`).forEach((il) => {
             // Turn all other patch points to yellow
@@ -182,7 +185,9 @@
             il.classList.remove("cable-connector");
           });
           document.querySelectorAll(`[class*="clickable"]:not([id*="-"]):not([id^=${el.id}])`).forEach((il) => {
-            il.parentElement.children.item(1).setAttribute("hidden", "");
+            // il.parentElement.children.item(1).setAttribute("hidden", "");
+            il.parentElement.children.item(1).classList.add("hidden");
+            il.parentElement.children.item(1).classList.remove("shown");
             il.classList.add("yellow");
             il.classList.remove("blue");
           });
@@ -223,10 +228,15 @@
           // and hide the related label
           el.classList.add("yellow");
           el.classList.remove("cyan");
-          el.parentElement.children.item(1).setAttribute("hidden", "");
+          // el.parentElement.children.item(1).setAttribute("hidden", "");
+
+            el.parentElement.children.item(1).classList.add("hidden");
+            el.parentElement.children.item(1).classList.remove("shown");
         });
         document.querySelectorAll(`[class*="clickable"]`).forEach((el) => {
-          el.parentElement.children.item(1).removeAttribute("hidden");
+          // el.parentElement.children.item(1).removeAttribute("hidden");
+          el.parentElement.children.item(1).classList.remove("hidden");
+            el.parentElement.children.item(1).classList.add("shown");
           el.classList.remove("yellow");
           el.classList.add("blue");
           console.log(el.parentElement);

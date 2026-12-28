@@ -16,6 +16,17 @@
   /* --patchpoint-height: 30px; */
 }
 
+.hidden{
+  opacity: 0;
+  transition: opacity .3s ease-in;
+}
+
+.shown{
+  opacity: 1;
+  transition: opacity .3s ease-in;
+}
+
+
 html{
   box-sizing: border-box;
   /* width: 100%; */
@@ -181,10 +192,12 @@ hr {
 }
 .connector.yellow {
   border-color: var(--yellow);
+  transition: border-color .5s ease-in;
 }
 .connector.cyan {
   box-shadow: 0 0 2px 2px #4a5255;
   border-color: var(--cyan);
+  transition: border-color .5s ease-in;
 }
 .connector.red {
   border-color: var(--red);
