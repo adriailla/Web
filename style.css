@@ -75,6 +75,22 @@ body {
   padding-top: 5%;
 }
 
+.two-cols .col-1{
+  flex: 0 0 50%;
+}
+
+.two-cols .col-2{
+  flex: 0 0 50%;
+}
+
+.two-cols iframe{
+  margin-bottom: 5%;
+}
+
+.two-cols audio{
+  padding: 0 2%;
+  width: 100%;
+}
 
 h2.title{
   font-size: 200%;
@@ -189,6 +205,7 @@ hr {
 .connector.blue {
   box-shadow: 0 0 2px 2px #6a91fc;
   border-color: #253C78;
+  transition: border-color .5s ease-in;
 }
 .connector.yellow {
   border-color: var(--yellow);
